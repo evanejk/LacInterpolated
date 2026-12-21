@@ -1,0 +1,124 @@
+Version 14 was created to support new features of LAC 9.61 and later.
+
+Specifically, we refer to LAC's optional new cockpit layout, featuring more realistic, round, "analog-style" cockpit instruments for airspeed, altitude, artificial horizon, and rate-of-climb indicator. LAC Version 9.61 uses the "1024 bit" of "NetworkMode" to activate this new option. If the 1024 bit is NOT set, LAC's lightweight, legacy cockpit is rendered. On the other hand, if the 1024 bit is set, the new cockpit is rendered. (Users with old or fragile hardware will prefer the classic cockpit because it makes fewer demands on your hardware.)
+
+From the main menu of LacMenuLauncher14, you can select:
+
+   "SETUP OPTIONS" ->
+   "CONFIGURATION DETAILS (NETWORKMODE)" ->
+
+and then:
+
+   -> "Use our wizard to calculate the value step-by-step"
+
+or:
+
+   -> "See a quick summary to help you calculate the value yourself"
+
+or:
+
+   -> "If you already know the value you want, you can enter it directly"
+
+...to specify values of 1024 or higher in order to activate the new cockpit graphics in combination with any of the other relevant options.
+
+
+
+
+
+
+
+For version 13, we enhanced the "HELP" text that is displayed through main menu item "a". Now that HELP text looks like this:
+
+
+   This is the Linux Air Combat Menu Launcher, written in 2023-24 by Robert J. Bosen,
+   publisher of the AskMisterWizard.com web site.
+
+   It is needed by Linux Air Combat users whose desktop LINUX systems are incompatible
+   with the menus that are built into Linux Air Combat (LAC).
+
+   It expects to find a copy of LAC (version 8.49 or later) installed according to the
+   usual pattern at /usr/bin/lac.
+
+   It also expects to have regular access to the well-known firefox web browser.
+
+   This program displays simple, text-based menus that are similar to LAC's built-in
+   menus and which allow you to specify all of the same details to configure the way
+   LAC works on your hardware and to designate your choice of aircraft, realm, team,
+   mission, launch location, and CommunityHandle.
+
+   Selection of a mission is of PARTICULAR IMPORTANCE because it automates traversal of
+   the menu logic that is unresponsive within LAC's built-in menus. This is the primary
+   purpose for which this LacMenuLauncher was created. Until a default mission is
+   designated, there is no easy way to overcome LAC's failure to respond to mouse clicks
+   on its built-in menu buttons.
+
+   As you make menu decisions, this program gradually builds up a command line matching
+   your choices, according to the command line arguments described when you invoke lac
+   without this menu launcher, through a bash shell, with the -help argument.
+
+   It is commonplace to make several passes through the menus, gradually building up
+   your command line, with one or more options to be applied when you run LAC.
+
+   As the new command line is built, it is displayed for examination. When you are
+   happy with it, you can use main menu item e to execute it. LAC will immediately
+   start up, configured according to your choices.
+
+   When you finish your LAC session, you are returned back to this LAC Menu Launcher,
+   which you can continue to use to manage LAC according to the manner that others use
+   through its built-in menus.
+
+   Note that LAC remembers your configuration. Once set up to your liking, you can re-
+   launch it with a command line that simply designates:   lac
+
+
+
+
+
+
+For version 12, We added a new main menu item: "LAUNCH MUMBLE". As a consequence of this new version, this "LAUNCH MUMBLE" command is activated through main menu item "g". (Previously, main menu item "g" had launched the firefox web browser and displayed the main page of LAC's online documentation. Now that online documentation is available through main menu item "h".)
+
+The new "LAUNCH MUMBLE" command makes it easier for the player to ensure that mumble is running before LAC. On some platforms, if mumble is not running prior to launching LAC, mumble steals the keyboard from LAC so the player can't issue any keyboard commands in flight. When that happens, the player's only way to regain use of his keyboard is to crash his aircraft and wait for LAC to exit. By issuing this new main menu item "g" to launch mumble prior to using main menu item "e" to launch LAC, the player can always avoid this problem.
+
+The new main menu now looks like this:
+
+
+   Linux Air Combat Menu Launcher
+
+
+   Here is the command line at present:
+
+   ==================================================
+   lac
+   ==================================================
+
+   MAIN MENU:
+
+   a   HELP (WHAT IS THIS MENU LAUNCHER?)
+   b   SETUP OPTIONS
+   c   CHOOSE YOUR AIRCRAFT
+   d   MISSION OPTIONS
+   e   RUN LAC BY EXECUTING COMMAND LINE WITH OPTIONS SHOWN ABOVE
+   f   RESET COMMAND LINE (ERASE ALL OPTIONS)
+   g   LAUNCH MUMBLE (IT'S GOOD TO DO THIS ONCE BEFORE LAUNCHING LAC.)
+   h   ONLINE DOCUMENTATION
+
+   i   EXIT
+
+
+
+
+LacMenuLauncher Version 11 takes advantage of two new command-line enhancements first made available in LAC version 9.49, making it possible to configure the desired realm and mission starting point. Consequently, it is now possible to use the alternative, text-based menus of LacMenuLauncher to completely bypass LAC's legacy GUI menus.
+
+Concurrently with release of this LacMenuLauncher11, we enhanced 54 little-used LAC web pages, each describing one of the 54 aircraft supported by LAC. We expect those 54 pages to get a lot more use now, because when LacMenuLauncher invokes the user's firefox web browser to display one of them from its "CHOOSE YOUR AIRCRAFT" menu, each enhanced page now shows a clear, rendered picture of the associated airplane alongside a tabular summary of its flight characteristics. YouTube documentary video clips about the illustrated airplane are also prominent. Prominent links on all 54 of those pages lead to "NEXT" and "PREVIOUS" airplanes among the 54 available.
+
+Accordingly, it is now as easy and as enjoyable for LacMenuLauncher users to browse among all 54 of LAC's aircraft as it has heretofore been for those accessing LAC's legacy, "GUI" menus. It's almost like visiting a warbirds museum, studying the details of all of the planes, picking a favorite, and then hopping inside and taking it for a flight!
+
+
+
+
+
+
+
+LacMenuLauncher Version 10 was the first to see widespread use, and it implements all of the essentials as an alternate menu for LAC. It offers an easy way to control all of LAC's essentlal and most commonly used functions.
+
+
