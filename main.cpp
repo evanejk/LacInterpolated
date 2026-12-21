@@ -44,6 +44,7 @@
 #include "menu.h"
 #include "mission.h"
 #include "NetworkApi.h"
+#include "InterpolationHelper.h"
 
 #ifdef STEAMDECK
 //
@@ -8551,6 +8552,8 @@ void DisplayGame ()
         glEnable( GL_LIGHTING);
         glEnable( GL_LIGHT0 );
         glTexEnvi (GL_TEXTURE_ENV, GL_TEXTURE_ENV_MODE, GL_MODULATE);
+        //interpolate AIObj
+        space->interpolate();//see object.cpp
         //@ The following single line draws all aircraft, vehicles, & non-terrain objects including my plane.
         space->drawGL ();
         glDisable (GL_LIGHTING);
@@ -16853,6 +16856,7 @@ void InitLac ()
         {
         groundobj [i] = new DynamicObj (space, &model_tent1, 3);
         }
+
     explsphere = new CSphere ();
     ((CSphere *) explsphere)->init (1, 9);
     CColor explcolor (255, 255, 1);
@@ -16862,10 +16866,12 @@ void InitLac ()
         {
         explsphere->object [0]->vertex [i].color.setColor (myrandom (100) + 155, myrandom (100) + 100, 0, myrandom (3) / 2 * 255);
         }
+
     for (i = 0; i < maxexplosion; i ++)
         {
         explosion [i] = new CExplosion (space, explsphere);
         }
+
     for (i = 0; i < maxblacksmoke; i ++)
         {
         blacksmoke [i] = new CBlackSmoke (space);
@@ -16913,6 +16919,7 @@ void InitLac ()
     cockpit = new Cockpit ();
     pleaseWait ();
     createMission (MISSION_DEMO); //@ Execution of the following line is somehow associated with LAC's failure to load proper water textures:
+    display ((char*)"Function entry: game_levelInit()", LOG_MOST);
     game_levelInit ();
     ReshapeMenu ();
     } //@ end InitLac
@@ -23660,6 +23667,7 @@ void TimerGame (int dt)
     {
     int i, i2;
     sunlight += (sunlight_dest - sunlight) / 10 * dt / timestep;
+    interpolationClock += dt;
     OneSecondTimer -= dt;
     if (OneSecondTimer < 0)
        { //@ Get here exactly once per second

@@ -30,6 +30,7 @@
 #include "mathtab.h"
 #include "mission.h"
 #include "NetworkApi.h"
+#include "InterpolationHelper.h"
 
 //@ External Variables:
 extern bool ClearSpeedHistoryArrayFlag;
@@ -7735,9 +7736,26 @@ void DynamicObj::move (Uint32 dt)
            accz -= cos(phi * DegreesToRadiansFactor) * ((realspeed));
            }
         float stepfac = 0.24;
+
+//interpolate
+
+        timeBetweenInterpolation = interpolationClock - interpolationTimeA;
+        interpolationTimeB = interpolationClock + timeBetweenInterpolation;
+        interpolationTimeA = interpolationClock; //time A happens before B
+        shouldInterpolate = true;
+
+        tlPrevious->x = tlNext->x;
+        tlPrevious->y = tlNext->y;
+        tlPrevious->z = tlNext->z;
+
         tl->x += accx * timefac * stepfac;
         tl->z += accz * timefac * stepfac;
         tl->y += accy * timefac * stepfac;
+
+        tlNext->x = tl->x;
+        tlNext->y = tl->y;
+        tlNext->z = tl->z;
+
         float scalef = 1.1;
         forcex = accx * stepfac * scalef;
         forcey = accy * stepfac * scalef;

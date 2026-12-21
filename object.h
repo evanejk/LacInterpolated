@@ -39,7 +39,15 @@ class CSpaceObj
   float alpha; // overall alpha value (should be 1.0)
   float lum; // luminance (default 1.0)
   CModel *o; // reference to a model
+  CVector3 *tlPrevious; // translation
+  CVector3 *tlNext; // translation
   CVector3 *tl; // translation
+  CVector3 *interpolatedTl; // translation
+  bool shouldInterpolate;
+  int interpolationTimeA;
+  int interpolationTimeB;
+  int timeBetweenInterpolation;
+  CRotation *rotPrevious; //not yet implemented
   CRotation *rot; // rotation
   // reference models (e.g. missiles for fighters)
   int numRefModels;
@@ -58,6 +66,7 @@ class CSpaceObj
   void rotateOn (short a, short b, short c);
   // z1,z2=easy preculling space/cube, tl=translation
   virtual void drawGL (CVector3 *z1, CVector3 *z2, CVector3 *tl, float alpha2, float lum2, bool drawlight2, bool istextured2);
+  void interpolate();
 };
 
 const int maxobjperspace = 1024;
@@ -82,6 +91,7 @@ class Space
   bool removeObject (CSpaceObj *o2);
   void translate (CVector3 *v);
   void drawGL ();
+  void interpolate();
 };
 
 #endif

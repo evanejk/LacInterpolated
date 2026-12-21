@@ -27,11 +27,19 @@
 
 #include "object.h"
 #include "gl.h"
+#include "InterpolationHelper.h"
 
 CSpaceObj::CSpaceObj ()
     {
     tl = new CVector3 ();
+    tlPrevious = new CVector3 ();
+    tlNext = new CVector3 ();
+    interpolatedTl = new CVector3 (); //interpolate
+    interpolationTimeA = interpolationClock;
+    interpolationTimeB = interpolationClock;
+    timeBetweenInterpolation = 0;
     rot = new CRotation ();
+    rotPrevious = new CRotation ();
     zoom = 1;
     alpha = 1;
     draw = 1;
@@ -41,6 +49,7 @@ CSpaceObj::CSpaceObj ()
     numRefModels = 0;
     refmodel = NULL;
     o = NULL;
+    shouldInterpolate = false;
     }
 
 CSpaceObj::CSpaceObj (CModel *o, float zoom)
@@ -48,7 +57,14 @@ CSpaceObj::CSpaceObj (CModel *o, float zoom)
     this->o = o;
     this->zoom = zoom;
     tl = new CVector3 ();
+    tlPrevious = new CVector3 ();
+    tlNext = new CVector3 ();
+    interpolatedTl = new CVector3 ();
+    interpolationTimeA = 0;
+    interpolationTimeB = 0;
+    timeBetweenInterpolation = 0;
     rot = new CRotation ();
+    rotPrevious = new CRotation ();
     alpha = 1;
     draw = 1;
     lum = 1;
@@ -56,6 +72,7 @@ CSpaceObj::CSpaceObj (CModel *o, float zoom)
     explode = 0;
     numRefModels = 0;
     refmodel = NULL;
+    shouldInterpolate = false;//default value
     }
 
 CSpaceObj::~CSpaceObj ()
@@ -75,7 +92,11 @@ CSpaceObj::~CSpaceObj ()
         delete refscale;
         }
     delete tl;
+    delete tlPrevious;
+    delete tlNext;
     delete rot;
+    delete rotPrevious;
+    delete interpolatedTl;
     }
 
 void CSpaceObj::addRefModel (CModel *model, CVector3 *tl, CRotation *rot, float scale)
@@ -118,14 +139,45 @@ void CSpaceObj::rotateOn (short a, short b, short c)
     rot->addAngles (a, b, c);
     }
 
+void CSpaceObj::interpolate(){///interpolate
+    if (!shouldInterpolate || !tlNext || !tlPrevious) {
+        return;
+    }
+    if(shouldInterpolate){
+        int timePassed = interpolationClock - interpolationTimeA;
+        if(timeBetweenInterpolation == 0){
+            return;
+        }
+        float interpolationB = (float)timePassed / (float)timeBetweenInterpolation;
+        if (interpolationB < 0.0f) interpolationB = 0.0f;
+        if (interpolationB > 1.0f) interpolationB = 1.0f;
+        //float interpolationA = 1.0f - interpolationB;
+
+        float xDifferanceBetweenFrames = tlNext->x - tlPrevious->x;
+        float interpolatedX = tlPrevious->x + (xDifferanceBetweenFrames * interpolationB);
+        float yDifferanceBetweenFrames = tlNext->y - tlPrevious->y;
+        float interpolatedY = tlPrevious->y + (yDifferanceBetweenFrames * interpolationB);
+        float zDifferanceBetweenFrames = tlNext->z - tlPrevious->z;
+        float interpolatedZ = tlPrevious->z + (zDifferanceBetweenFrames * interpolationB);
+
+        interpolatedTl->set(interpolatedX,interpolatedY,interpolatedZ);
+    }
+}
+
 void CSpaceObj::drawGL (CVector3 *z1, CVector3 *z2, CVector3 *tl, float alpha2, float lum2, bool drawlight2, bool istextured2)
     {
     //@ This function draws all aircraft and vehicles, smoke, fog, explosions, etc. in the world, including my airplane.
     int i;
     CVector3 tl1;
-    tl1.x = tl->x + this->tl->x;
-    tl1.y = tl->y + this->tl->y;
-    tl1.z = tl->z + this->tl->z;
+    if(shouldInterpolate){ //interpolate
+        tl1.x = tl->x + this->interpolatedTl->x;
+        tl1.y = tl->y + this->interpolatedTl->y;
+        tl1.z = tl->z + this->interpolatedTl->z;
+    }else{
+        tl1.x = tl->x + this->tl->x;
+        tl1.y = tl->y + this->tl->y;
+        tl1.z = tl->z + this->tl->z;
+    }
     if (draw == 0)
         {
         return;
@@ -139,7 +191,11 @@ void CSpaceObj::drawGL (CVector3 *z1, CVector3 *z2, CVector3 *tl, float alpha2, 
             {
             glEnable (GL_LIGHTING);
             //@ The following single line draws all aircraft and vehicles in the world, but is NOT responsible for terrain, trees, sky, fog, smoke, or explosions.
-            o->draw (tl, this->tl, this->rot, this->zoom, lum * lum2, explode); //@ was lum * lum2
+            if(shouldInterpolate){ //interpolate
+                o->draw (tl, this->interpolatedTl, this->rot, this->zoom, lum * lum2, explode); //@ was lum * lum2
+            }else{
+                o->draw (tl, this->tl, this->rot, this->zoom, lum * lum2, explode); //@ was lum * lum2
+            }
             if (refmodel != NULL)
                 {
                 glPushMatrix ();
@@ -163,21 +219,40 @@ void CSpaceObj::drawGL (CVector3 *z1, CVector3 *z2, CVector3 *tl, float alpha2, 
             }
         else
             {
-            glDisable (GL_LIGHTING);
-            if (istextured2)
-                {
-                o->draw2 (tl, this->tl, this->rot, this->zoom, explode);
-                }
-            else
-                {
-                if (drawlight2)
-                    {
-                    o->draw3 (tl, this->tl, this->rot, this->zoom, lum * lum2, explode);
-                    }
-                else
-                    {
-                    o->draw3 (tl, this->tl, this->rot, this->zoom, explode);
-                    }
+                if(shouldInterpolate){//interpolate
+                    glDisable (GL_LIGHTING);
+                    if (istextured2)
+                        {
+                        o->draw2 (tl, this->interpolatedTl, this->rot, this->zoom, explode);
+                        }
+                    else
+                        {
+                        if (drawlight2)
+                            {
+                            o->draw3 (tl, this->interpolatedTl, this->rot, this->zoom, lum * lum2, explode);
+                            }
+                        else
+                            {
+                            o->draw3 (tl, this->interpolatedTl, this->rot, this->zoom, explode);
+                            }
+                        }
+                }else{
+                    glDisable (GL_LIGHTING);
+                    if (istextured2)
+                        {
+                        o->draw2 (tl, this->tl, this->rot, this->zoom, explode);
+                        }
+                    else
+                        {
+                        if (drawlight2)
+                            {
+                            o->draw3 (tl, this->tl, this->rot, this->zoom, lum * lum2, explode);
+                            }
+                        else
+                            {
+                            o->draw3 (tl, this->tl, this->rot, this->zoom, explode);
+                            }
+                        }
                 }
             }
         }
@@ -254,6 +329,17 @@ void Space::translate (CVector3 *v)
     tl->y = v->y;
     tl->z = v->z;
     }
+
+void Space::interpolate(){//interpolate
+    int i;
+    for (i=0; i<no; i++){
+        if (o[i] != NULL){
+            if (o[i]->o != NULL){
+                o[i]->interpolate(); //this o array is a CSpaceObj array
+            }
+        }
+    }
+}
 
 void Space::drawGL ()
     {

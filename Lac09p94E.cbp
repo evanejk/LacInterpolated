@@ -2,7 +2,7 @@
 <CodeBlocks_project_file>
 	<FileVersion major="1" minor="6" />
 	<Project>
-		<Option title="Lac09p94E" />
+		<Option title="Lac09p94E_evan_shared" />
 		<Option makefile="Makefile.cbp" />
 		<Option execution_dir="/home/bbosen/Development/Source/c++/FlightSims/LAC/Lac04p40/bin/" />
 		<Option pch_mode="2" />
@@ -16,6 +16,8 @@
 				<Compiler>
 					<Add option="-fexpensive-optimizations" />
 					<Add option="-O3" />
+					<Add directory="include" />
+					<Add directory="./" />
 				</Compiler>
 			</Target>
 			<Target title="Release">
@@ -26,6 +28,8 @@
 				<Compiler>
 					<Add option="-fexpensive-optimizations" />
 					<Add option="-O3" />
+					<Add directory="include" />
+					<Add directory="./" />
 				</Compiler>
 				<Linker>
 					<Add option="-s" />
@@ -58,6 +62,8 @@
 		<Unit filename="3ds.cpp" />
 		<Unit filename="3ds.h" />
 		<Unit filename="FlightModel.cpp" />
+		<Unit filename="InterpolationHelper.cpp" />
+		<Unit filename="InterpolationHelper.h" />
 		<Unit filename="NetworkApi.cpp" />
 		<Unit filename="NetworkApi.h" />
 		<Unit filename="aiobject.cpp" />
